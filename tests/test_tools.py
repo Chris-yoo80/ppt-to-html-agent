@@ -125,6 +125,18 @@ class ToolTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_deck(broken)
 
+    def test_korean_slide_text_is_checked_for_report_style(self):
+        from build_deck import style_warnings
+        deck = json.loads((ROOT / 'examples/composed-report/deck.json').read_text(encoding='utf-8'))
+        self.assertEqual(style_warnings(deck), [])
+        deck['scenes'][0]['title'] = '목표를 넘겼습니다'
+        deck['scenes'][1]['message'] = '승인해 주십시오.'
+        self.assertEqual(len(style_warnings(deck)), 2)
+        deck['language'] = 'en'
+        self.assertEqual(style_warnings(deck), [])
+        for sample in ('lumi-q3', 'onsae-q3', 'saebom-round3'):
+            self.assertEqual(style_warnings(json.loads((ROOT / f'examples/samples/{sample}/deck.json').read_text(encoding='utf-8'))), [], sample)
+
     def test_pdf_page_setting_is_slide_or_a4(self):
         deck = copy.deepcopy(self.deck)
         for page in ('slide', 'a4'):

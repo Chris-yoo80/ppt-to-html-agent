@@ -44,6 +44,22 @@ def third_party_notices(deck):
     return notices
 
 
+POLITE_ENDING = re.compile(r'(니다|세요|십시오|해요|에요|예요)[.!?]?\s*$')
+
+
+def style_warnings(deck):
+    """Korean slide text should read as 개조식 (noun or ~임/~함 endings), not 합니다체 sentences."""
+    if deck.get('language', 'ko') != 'ko':
+        return []
+    found = []
+    for scene in deck['scenes']:
+        for field in ('title', 'lead', 'message'):
+            text = (scene.get(field) or '').replace('**', '')
+            if POLITE_ENDING.search(text):
+                found.append(f"{scene['id']}.{field}: {text[-24:]}")
+    return found
+
+
 def build(deck, notes=True):
     validate_deck(deck)
     if not notes:  # a copy to hand out: presenter notes are data inside the file, so leave them out
@@ -121,6 +137,11 @@ def main():
     except (ValueError, OSError) as error:
         parser.exit(1, f'Build failed: {error}\n')
     print(f'Built {args.output} ({len(output.encode("utf-8")):,} bytes)')
+    warnings = style_warnings(deck)
+    if warnings:
+        print(f'Style: {len(warnings)} Korean title/lead/message line(s) end in 합니다체; rewrite as 개조식 (~임/~함, noun ending):')
+        for line in warnings[:12]:
+            print('  -', line)
 
 
 if __name__ == '__main__':

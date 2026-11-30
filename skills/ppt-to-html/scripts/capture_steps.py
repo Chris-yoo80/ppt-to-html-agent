@@ -89,6 +89,23 @@ EMPTY_JS = r"""(() => {
 })()"""
 SPARSE = 45  # percent; dense report slides measure about 25-40
 
+# Text drawn smaller than MIN_TEXT slide pixels at 1600 wide (scaled for other widths), including SVG labels.
+MIN_TEXT = 14
+SMALL_JS = r"""((minimum) => {
+  const stage = document.getElementById('stage'), s = (globalThis.__pptPlayer && __pptPlayer.deck.settings) || {};
+  const width = s.width || 1600, scale = stage.getBoundingClientRect().width / width || 1, limit = minimum * width / 1600;
+  const shown = el => { for (let e = el; e && e.id !== 'viewport'; e = e.parentElement) { const c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < .15) return false; } return true; };
+  const sizes = new Map(), walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    const text = n.textContent.trim(), el = n.parentElement;
+    if (!text || !el || !shown(el)) continue;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    if (el.closest('svg')) { const m = el.getScreenCTM && el.getScreenCTM(); if (m) size = size * Math.hypot(m.a, m.b) / scale; }
+    if (size + 0.3 < limit) { const key = Math.round(size * 2) / 2; if (!sizes.has(key)) sizes.set(key, []); sizes.get(key).push(text.slice(0, 18)); }
+  }
+  return [...sizes.entries()].sort((a, b) => a[0] - b[0]).map(([size, texts]) => [size, texts.length, texts.slice(0, 3)]);
+})"""
+
 
 def find_browser(explicit):
     if explicit:
@@ -255,6 +272,7 @@ def main():
                     time.sleep(args.wait * attempt)
                     issues = browser.evaluate(OVERFLOW_JS) or []
                     empty = browser.evaluate(EMPTY_JS)
+                    small = browser.evaluate(f'{SMALL_JS}({MIN_TEXT})') or []
                     clip = {}
                     if args.stage_only:
                         box = browser.evaluate("(() => { const r = document.getElementById('stage').getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height}; })()")
@@ -268,11 +286,15 @@ def main():
             last = index == len(steps) or steps[index]['scene'] != step['scene']  # fully revealed step of its scene
             if last and empty is not None and empty >= SPARSE:
                 issues = issues + [['sparse', f'{empty}% of the slide is empty']]
-            report['steps'].append({**step, 'file': name, 'empty_pct': empty, 'issues': issues})
+            if last and small:
+                count = sum(entry[1] for entry in small)
+                detail = '; '.join(f"{size:g}px ×{n}: {' / '.join(texts)}" for size, n, texts in small[:4])
+                issues = issues + [['small text', f'{count} text item(s) under {MIN_TEXT}px at 1600 wide — {detail}']]
+            report['steps'].append({**step, 'file': name, 'empty_pct': empty, 'smallest_text': small[0][0] if small else None, 'issues': issues})
             # Keep a usable report even if a later step fails.
             (args.out / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
             flag = f"  ⚠ {len(issues)} layout issue(s)" if issues else ''
-            print(f"{index:02d} {step['scene']} step {step['step']}{' (backup)' if step['backup'] else ''}  empty {empty}%{flag}  [{time.time() - started:.0f}s]")
+            print(f"{index:02d} {step['scene']} step {step['step']}{' (backup)' if step['backup'] else ''}  empty {empty}%{f'  small text {sum(e[1] for e in small)}' if small else ''}{flag}  [{time.time() - started:.0f}s]")
         if args.pdf:
             pdf = browser.call('Page.printToPDF', printBackground=True, preferCSSPageSize=True)['data']
             args.pdf.parent.mkdir(parents=True, exist_ok=True)

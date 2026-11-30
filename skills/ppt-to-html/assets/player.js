@@ -39,6 +39,12 @@
     const scale = Math.min(rect.width/settings.width, rect.height/settings.height);
     stage.style.width = settings.width + 'px'; stage.style.height = settings.height + 'px';
     stage.style.transform = `translate(${(rect.width-settings.width*scale)/2}px,${(rect.height-settings.height*scale)/2}px) scale(${scale})`;
+    // A chart drawn into a small panel shrinks with its viewBox; enlarge its text (up to 1.8x) to keep it readable.
+    stage.querySelectorAll?.('.chart-box svg').forEach(svg=>{
+      const box=svg.getBoundingClientRect?.(); if(!box||!box.width||!scale) return;
+      const shown=Math.min(box.width/640,box.height/380)/scale;
+      svg.style.setProperty('--chart-zoom',String(Math.min(1.8,Math.max(1,1/shown))));
+    });
   }
   function diagram(scene, visibleCount) {
     const box = text('div', 'motion-box', '');
