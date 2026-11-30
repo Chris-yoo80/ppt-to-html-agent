@@ -100,11 +100,11 @@ Card scenes (`items`) suit short talks. For reports, reviews and proposals, writ
 }
 ```
 
-- `title`: the conclusion, not a topic. Optionally wrap the key figure in `**…**` to color it; skip it when the design calls for a plain headline.
+- `title`: the conclusion, not a topic, written in Korean 개조식 (noun or ~임/~함 ending, e.g. "총투자 32.4억, 증가분은 설비 대수 때문"), not 합니다체. Optionally wrap the key figure in `**…**` to color it; skip it when the design calls for a plain headline.
 - `lead`: one line of key figures; it renders as a summary bar.
 - `steps`: one label per reveal step (1–12). Every number 1…N must appear on at least one `data-step` element.
 - `reveal`: `spotlight` (default; the current step gets an outline, later steps stay readable but dimmed), `build` (later steps hidden) or `none`.
-- `message` + `message_label`: the bottom bar, e.g. `Key Message` or `시사점`.
+- `message` + `message_label`: the bottom bar, e.g. `Key Message` or `시사점`. Same 개조식 style as the title.
 - `chapter`: label for the chapter tab bar. Consecutive scenes with the same chapter share a tab.
 - `backup: true`: the scene is outside the main Next sequence and appears under 자료실/Backup. Link to it with `<button data-goto="scene-id">label</button>`; the player shows a Back control that returns to the exact step.
 - Deck level: `settings.theme` is `default`, `consulting` (dense panels, index tabs on top, solid key-message bar) or `executive` (storytelling, spotlight, chapter tabs at the bottom). `version` and `css` are optional. Put a client's exact brand colors in `css` by overriding the variables below on `body` (for example `body.theme-default{--k-accent:#…}`; the kit sets its defaults on `:root`, so `body` wins); do not edit the bundled presets.

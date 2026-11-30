@@ -48,6 +48,8 @@ The bundled charts, component kit and `consulting`/`executive` presets are a sta
 
 ## Plan and create
 
+Write Korean on-slide text in 개조식, the short style of Korean business reports: the title (head message), lead, panel headers and the bottom key message end in a noun or in ~임/~함/~필요/~예정, not in 합니다/입니다/습니다 sentences, and stay on one line where possible (for example "목표 초과 달성, 매출 4.5억 · 목표 대비 112.5%", "앱 장바구니 단계가 최대 이탈 구간임"). Presenter notes stay in natural speech. Use full sentences only when the user asks for them. `build_deck.py` warns when Korean titles or messages end in 합니다체.
+
 Map source slides to proposed HTML scenes. Identify the key message, evidence, reveal steps and suitable motion for each scene. Keep figures, units and assumptions traceable to the source. Mark sample data explicitly; do not invent results or introduce business assertions as facts.
 
 For a new visual direction, present the scene outline and one representative scene before extending it to the whole deck. Reuse prior approval during later edits. Ask about material changes to scope, claims or narrative; decide routine implementation details independently.
